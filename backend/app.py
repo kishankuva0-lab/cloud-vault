@@ -27,7 +27,16 @@ CORS(
 )
 
 # Database configuration
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///cloudvault.db"
+database_url = os.environ.get("DATABASE_URL")
+
+if database_url:
+    database_url = database_url.replace(
+        "postgres://", "postgresql://", 1
+    )
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+else:
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///cloudvault.db"
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 # Initialize database
@@ -351,7 +360,6 @@ def download_file(file_id):
         as_attachment=True,
         download_name=file.filename
     )
-
 
     # Preview file API
 @app.route("/preview/<int:file_id>", methods=["GET"])
