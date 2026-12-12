@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# CloudVault database and uploaded files
+backend/cloudvault.db
+backend/uploads/
+
+# React
+frontend/node_modules/
+frontend/dist/
+
+# Local IDE files
+.vscode/
