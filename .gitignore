@@ -242,3 +242,22 @@ frontend/dist/
 
 # Local IDE files
 .vscode/
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Secrets
+.env
+.env.*
+
+# Database and private storage
+*.db
+instance/
+uploads/
+
+# Test files
+downloaded-test.txt
+test-upload.txt
+*.lnk

@@ -34,7 +34,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 bcrypt = Bcrypt(app)
 # File upload configuration
-app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "uploads")
+app.config["UPLOAD_FOLDER"] = os.path.join(app.instance_path, "uploads")
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
 
@@ -159,6 +159,7 @@ def upload_file():
         app.config["UPLOAD_FOLDER"],
         stored_filename
     )
+    print("CHECKING FILE:", file_path, os.path.isfile(file_path))
 
     file.save(file_path)
 
@@ -315,6 +316,7 @@ def get_files():
         "total_storage_mb": round(total_storage / (1024 * 1024), 4)
     }), 200
     # Download file API
+
 @app.route("/download/<int:file_id>", methods=["GET"])
 def download_file(file_id):
 
@@ -322,13 +324,26 @@ def download_file(file_id):
         return jsonify({"error": "Please login first"}), 401
 
     file = File.query.filter_by(
-    id=file_id,
-    user_id=session["user_id"],
-    is_deleted=False
-).first()
+        id=file_id,
+        user_id=session["user_id"],
+        is_deleted=False
+    ).first()
 
     if not file:
         return jsonify({"error": "File not found"}), 404
+
+    file_path = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        file.stored_filename
+    )
+
+    print("OLD FILE DEBUG")
+    print("Database filename:", file.stored_filename)
+    print("Full path:", file_path)
+    print("File exists:", os.path.isfile(file_path))
+
+    if not os.path.isfile(file_path):
+        return jsonify({"error": "Physical file not found"}), 404
 
     return send_from_directory(
         app.config["UPLOAD_FOLDER"],
@@ -336,6 +351,8 @@ def download_file(file_id):
         as_attachment=True,
         download_name=file.filename
     )
+
+
     # Preview file API
 @app.route("/preview/<int:file_id>", methods=["GET"])
 def preview_file(file_id):
