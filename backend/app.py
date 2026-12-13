@@ -26,14 +26,18 @@ if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY environment variable is missing")
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 
 CORS(
     app,
     supports_credentials=True,
-    origins=["http://localhost:5173"]
+    origins=[
+        "http://localhost:5173",
+        "https://cloud-vault-omega-five.vercel.app",
+        "https://cloud-vault-hwhzdgo3y-cloud-vault2.vercel.app"
+    ]
 )
-
 # Database configuration
 database_url = os.environ.get("DATABASE_URL")
 
