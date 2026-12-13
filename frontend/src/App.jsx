@@ -1,6 +1,7 @@
-
 import { useState, useEffect } from 'react'
 import './App.css'
+
+const API_URL = import.meta.env.VITE_API_URL
 
 function App() {
   const [activeTab, setActiveTab] = useState('All Files')
@@ -39,13 +40,13 @@ const handleUpload = async (e) => {
   formData.append('file', file)
 
   try {
-    const response = await fetch('http://localhost:5000/upload', {
+    const response = await fetch(`${API_URL}/upload`, {
       method: 'POST',
       credentials: 'include',
       body: formData,
     })
 
-    const data = await response.json()
+    const data = await filesResponse.json()
 
     if (!response.ok) {
       throw new Error(data.error || 'Upload failed')
@@ -53,7 +54,7 @@ const handleUpload = async (e) => {
 
     setUploadMessage('File uploaded successfully!')
 
-    const filesResponse = await fetch('http://localhost:5000/files', {
+    const filesResponse = await fetch(`${API_URL}/files`, {
       credentials: 'include',
     })
 
@@ -74,7 +75,7 @@ useEffect(() => {
   loadTrash()
 }
 
-  fetch('http://localhost:5000/files', {
+  fetch(`${API_URL}/files`, {
     credentials: 'include',
   })
     .then((response) => {
@@ -93,7 +94,7 @@ useEffect(() => {
 }, [isLoggedIn, activeTab])
 const loadTrash = async () => {
   try {
-    const response = await fetch('http://localhost:5000/trash', {
+    const response = await fetch(`${API_URL}/trash`, {
       credentials: 'include',
     })
 
@@ -117,7 +118,7 @@ const handlePermanentDelete = async (fileId) => {
 
   try {
     const response = await fetch(
-      `http://localhost:5000/permanent-delete/${fileId}`,
+      `${API_URL}/permanent-delete/${fileId}`,
       {
         method: 'DELETE',
         credentials: 'include',
@@ -139,7 +140,7 @@ const handlePermanentDelete = async (fileId) => {
 const handleRestore = async (fileId) => {
   try {
     const response = await fetch(
-      `http://localhost:5000/restore/${fileId}`,
+      `${API_URL}/restore/${fileId}`,
       {
         method: 'POST',
         credentials: 'include',
@@ -154,7 +155,7 @@ const handleRestore = async (fileId) => {
 
     await loadTrash()
 
-    const filesResponse = await fetch('http://localhost:5000/files', {
+    const filesResponse = await fetch(`${API_URL}/files`, {
       credentials: 'include',
     })
 
@@ -172,7 +173,7 @@ const handleDelete = async (fileId) => {
   if (!confirmed) return
 
   try {
-    const response = await fetch(`http://localhost:5000/delete/${fileId}`, {
+    const response = await fetch(`${API_URL}/delete/${fileId}`, {
       method: 'DELETE',
       credentials: 'include',
     })
@@ -183,9 +184,9 @@ const handleDelete = async (fileId) => {
       throw new Error(data.error || 'Could not delete file')
     }
 
-    const filesResponse = await fetch('http://localhost:5000/files', {
-  credentials: 'include',
-})
+    const filesResponse = await fetch(`${API_URL}/files`, {
+      credentials: 'include',
+    })
 
 const filesData = await filesResponse.json()
 
@@ -200,7 +201,7 @@ const handleLogin = async (e) => {
   setLoginError('')
 
   try {
-    const response = await fetch('http://localhost:5000/login', {
+    const response = await fetch(`${API_URL}/login`, {
       method: 'POST',
   
       headers: {
@@ -493,7 +494,7 @@ return (
 
   <a
     className="download-btn"
-    href={`http://localhost:5000/download/${file.id}`}
+    href={`${API_URL}/download/${file.id}`}
   >
     Download
   </a>
@@ -516,19 +517,19 @@ return (
 
       {previewFile.filename.toLowerCase().endsWith('.pdf') ? (
         <iframe
-          src={`http://localhost:5000/preview/${previewFile.id}`}
+          src={`${API_URL}/preview/${previewFile.id}`}
           title="PDF Preview"
           className="preview-content"
         />
       ) : /\.(jpg|jpeg|png|gif|webp)$/i.test(previewFile.filename) ? (
         <img
-          src={`http://localhost:5000/preview/${previewFile.id}`}
+          src={`${API_URL}/preview/${previewFile.id}`}
           alt={previewFile.filename}
           className="preview-content"
         />
       ) : previewFile.filename.toLowerCase().endsWith('.txt') ? (
         <iframe
-          src={`http://localhost:5000/preview/${previewFile.id}`}
+          src={`${API_URL}/preview/${previewFile.id}`}
           title="Text Preview"
           className="preview-content"
         />
